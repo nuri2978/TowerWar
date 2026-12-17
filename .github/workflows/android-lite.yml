@@ -7,7 +7,7 @@ on:
     paths: ["android-lite/**", "Assets/TowerWar/Art/**", ".github/workflows/android-lite.yml"]
 
 permissions:
-  contents: read
+  contents: write # APK, "apk" dalina yazilir
 
 jobs:
   build:
@@ -29,3 +29,11 @@ jobs:
           name: TowerWar-lite-apk
           path: TowerWar-lite.apk
           if-no-files-found: error
+      # Telefondan dogrudan indirilebilsin diye son APK tek commit'lik ayri bir dalda tutulur.
+      - name: APK dalini guncelle
+        run: |
+          mkdir /tmp/apk && cp TowerWar-lite.apk /tmp/apk/ && cd /tmp/apk
+          git init -q -b apk
+          git add TowerWar-lite.apk
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "TowerWar-lite.apk (${GITHUB_SHA::7})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
