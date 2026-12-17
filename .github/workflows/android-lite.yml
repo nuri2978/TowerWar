@@ -1,0 +1,31 @@
+name: Android APK (Unity'siz)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android-lite/**", "Assets/TowerWar/Art/**", ".github/workflows/android-lite.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - run: gradle -p android-lite assembleDebug --no-daemon
+      - run: mv android-lite/app/build/outputs/apk/debug/app-debug.apk TowerWar-lite.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TowerWar-lite-apk
+          path: TowerWar-lite.apk
+          if-no-files-found: error

@@ -14,3 +14,6 @@
 *.ulf
 .vs/
 .vscode/
+!/android-lite/app/test.keystore
+/android-lite/.gradle/
+/android-lite/**/build/
